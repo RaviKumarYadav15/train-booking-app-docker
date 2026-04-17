@@ -7,7 +7,7 @@ function App() {
   const [tickets, setTickets] = useState([]);
   const [authMode, setAuthMode] = useState('login');
   const [user, setUser] = useState(() => {
-    const savedUser = localStorage.getItem('user');
+    const savedUser = sessionStorage.getItem('user');
     return savedUser ? JSON.parse(savedUser) : null;
   });
 
@@ -32,7 +32,7 @@ function App() {
   
   const fetchTickets = async () => {
     try {
-      const token = localStorage.getItem('token'); // Get the token
+      const token = sessionStorage.getItem('token'); // Get the token
       const res = await axios.get(`${API_URL}/tickets`, {
         headers: {
           Authorization: `Bearer ${token}` // Send the token
@@ -73,13 +73,17 @@ function App() {
       const res = await axios.post(`${API_URL}/signup`, authData);
       setAuthMessage(res.data.message || 'Signup successful');
 
+      sessionStorage.setItem('token', res.data.token);
+      sessionStorage.setItem('user', JSON.stringify(res.data.user));
+      
+      setUser(res.data.user);
+
       setAuthData({
         name: '',
         email: '',
         password: ''
       });
-
-      setAuthMode('login');
+      setAuthMessage('Account created successfully!');
     } catch (err) {
       setAuthMessage(err.response?.data?.message || 'Signup failed');
     }
@@ -95,8 +99,8 @@ function App() {
         password: authData.password
       });
 
-      localStorage.setItem('token', res.data.token);
-      localStorage.setItem('user', JSON.stringify(res.data.user));
+      sessionStorage.setItem('token', res.data.token);
+      sessionStorage.setItem('user', JSON.stringify(res.data.user));
       setUser(res.data.user);
 
       setAuthData({
@@ -112,8 +116,8 @@ function App() {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('user');
     setUser(null);
     setTickets([]);
     setAuthMessage('');
@@ -129,7 +133,7 @@ const bookTicket = async (e) => {
     }
 
     try {
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       await axios.post(`${API_URL}/book`, formData, {
         headers: {
           Authorization: `Bearer ${token}`
@@ -157,7 +161,7 @@ const cancelTicket = async (id) => {
     if (!window.confirm('Are you sure you want to cancel this ticket?')) return;
 
     try {
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       await axios.delete(`${API_URL}/cancel/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`

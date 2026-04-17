@@ -91,9 +91,20 @@ app.post('/api/signup', async (req, res) => {
       [name, email, hashedPassword]
     );
 
+    const token = jwt.sign(
+      { id: result.insertId, email: email, name: name },
+      JWT_SECRET,
+      { expiresIn: '1d' }
+    );
+
     res.status(201).json({
       message: 'Signup successful',
-      userId: result.insertId
+      token: token,
+      user: {
+        id: result.insertId,
+        name: name,
+        email: email
+      }
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
