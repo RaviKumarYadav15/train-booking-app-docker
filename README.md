@@ -18,7 +18,7 @@ A simple, containerized Train Booking System. It uses **React** for the frontend
 Open your terminal (or VS Code terminal) and run:
 
 ```bash
-git clone 
+git clone https://github.com/RaviKumarYadav15/train-booking-app-docker
 ```
 
 ### 2. Enter the Project Folder
@@ -73,6 +73,13 @@ The database is **automatically created** on startup. If you want to inspect the
 
 > Port `3307` is used to avoid conflicts if MySQL is already running on your machine.
 
+## Database access in command panel
+write this access
+```bash
+  docker exec -it my-sql-container mysql -u root -p
+  password> password
+```
+
 ---
 
 ## How to Stop
@@ -88,3 +95,10 @@ Ctrl + C
 ```bash
 docker-compose down
 ```
+
+To delete the volume also : write this:
+```bash
+docker-compose down -v
+```
+
+Thanks....
